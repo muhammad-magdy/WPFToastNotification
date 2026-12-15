@@ -4,10 +4,12 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              mc:Ignorable="d" 
-             xmlns:self="ASTA.Host.Presentation.Views.Notifications"
              d:DesignHeight="180" d:DesignWidth="320"
              x:Name="NotificationWindow"
              Background="Transparent">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/WPFNotification;component/Assets/CloseButton.xaml" />
+    </UserControl.Resources>
     <UserControl.Triggers>
         <EventTrigger RoutedEvent="Button.Click" SourceName="CloseButton">
             <BeginStoryboard>
@@ -30,15 +32,8 @@
                 Margin="10"
                 BorderThickness="1"
                 
-                BorderBrush="{DynamicResource Accent}">
-            <Border.Background>
-                <SolidColorBrush Color="{DynamicResource WindowBackgroundColor}" />
-            </Border.Background>
-            <Border.Resources>
-                <Storyboard x:Key="BackgroundAnimation">
-                    <ColorAnimation Storyboard.TargetName="WindowBorderBackground" Storyboard.TargetProperty="Color" To="{DynamicResource WindowBackgroundColor}" Duration="0:0:.6" />
-                </Storyboard>
-            </Border.Resources>
+                BorderBrush="#1BA1E2"
+                Background="White">
             <Border.Effect>
                 <DropShadowEffect ShadowDepth="0" Opacity="0.8" BlurRadius="10"/>
             </Border.Effect>

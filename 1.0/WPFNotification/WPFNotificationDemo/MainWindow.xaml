@@ -1,24 +1,28 @@
-﻿<mui:ModernWindow x:Class="WPFNotificationDemo.MainWindow"
-                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                  xmlns:mui="http://firstfloorsoftware.com/ModernUI"
-                  xmlns:local="clr-namespace:WPFNotification.Core.Configuration;assembly=WPFNotification"
-                  Title="Notification Poup" 
-                  Icon="/Resources/images/toast_Icon.png"
-                  Style="{StaticResource BlankWindow}"
-                  Width="400"
-                  Height="400"
-                  DataContext="{Binding Main,Source={StaticResource Locator}}">
-    <ScrollViewer>
-        <StackPanel>
-            <TextBlock Text="Notification Poup Window" Style="{StaticResource Heading2}" />
-            <Button Command="{Binding AddNotification}"  Margin="5,10">Show Notification on Right Down (Default)</Button>
-            <Button Command="{Binding AddNotification}" CommandParameter="{x:Static local:NotificationFlowDirection.LeftBottom}"  Margin="5,10">Show Notification on Left Bottom</Button>
-            <Button Command="{Binding AddNotification}" CommandParameter="{x:Static local:NotificationFlowDirection.LeftUp}" Margin="5,10">Show Notification on Left Up</Button>
-            <Button Command="{Binding AddNotification}" CommandParameter="{x:Static local:NotificationFlowDirection.RightUp}"  Margin="5,10">Show Notification on Right Up</Button>
-            <Button Command="{Binding MailNotification}"  Margin="5,10">Show Mail Notification</Button>
-            <Button Command="{Binding ClearNotifications}"  Margin="5,10">Clear All Notifications</Button>
-        </StackPanel>
-        
-    </ScrollViewer>
-</mui:ModernWindow>
+<Window x:Class="WPFNotificationDemo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:config="clr-namespace:WPFNotification.Core.Configuration;assembly=WPFNotification"
+        Title="Toast Notification Demo"
+        Icon="/Resources/images/toast_Icon.png"
+        Width="400"
+        SizeToContent="Height"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        DataContext="{Binding Main, Source={StaticResource Locator}}">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="0,5" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+    </Window.Resources>
+    <StackPanel Margin="20">
+        <TextBlock Text="Toast Notification" FontSize="20" Margin="0,0,0,10" />
+        <Button Command="{Binding AddNotificationCommand}" CommandParameter="{x:Static config:NotificationFlowDirection.RightBottom}">Show Notification on Right Bottom (Default)</Button>
+        <Button Command="{Binding AddNotificationCommand}" CommandParameter="{x:Static config:NotificationFlowDirection.LeftBottom}">Show Notification on Left Bottom</Button>
+        <Button Command="{Binding AddNotificationCommand}" CommandParameter="{x:Static config:NotificationFlowDirection.LeftUp}">Show Notification on Left Up</Button>
+        <Button Command="{Binding AddNotificationCommand}" CommandParameter="{x:Static config:NotificationFlowDirection.RightUp}">Show Notification on Right Up</Button>
+        <Button Command="{Binding MailNotificationCommand}">Show Mail Notification</Button>
+        <Button Command="{Binding ClearNotificationsCommand}">Clear All Notifications</Button>
+        <CheckBox IsChecked="{Binding ShowSeveral}" Margin="0,10,0,0">Show up to 3 notifications at the same time</CheckBox>
+    </StackPanel>
+</Window>

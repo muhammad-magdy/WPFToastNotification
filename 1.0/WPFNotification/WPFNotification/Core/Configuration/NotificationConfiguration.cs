@@ -26,7 +26,7 @@ namespace WPFNotification.Core.Configuration
         /// <summary>
         /// The default template of notification window
         /// </summary>
-        private const string DefaultTemplateName = "notificationTemplate";
+        internal const string DefaultTemplateName = "notificationTemplate";
         #endregion
 
         #region constructor
