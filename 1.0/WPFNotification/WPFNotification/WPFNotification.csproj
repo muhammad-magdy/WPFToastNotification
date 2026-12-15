@@ -3,6 +3,9 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0-windows;net8.0-windows;net48</TargetFrameworks>
     <UseWPF>true</UseWPF>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The animation and converter classes are not meant to be used by applications. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <RootNamespace>WPFNotification</RootNamespace>
     <AssemblyName>WPFNotification</AssemblyName>
     <SignAssembly>true</SignAssembly>

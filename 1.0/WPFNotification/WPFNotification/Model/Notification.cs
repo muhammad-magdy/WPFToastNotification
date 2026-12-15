@@ -5,8 +5,14 @@ namespace WPFNotification.Model
     /// </summary>
     public class Notification
     {
+        /// <summary>
+        /// Gets or sets the title.
+        /// </summary>
         public string Title { get; set; }
 
+        /// <summary>
+        /// Gets or sets the text below the title. It takes no space when it is empty.
+        /// </summary>
         public string Message { get; set; }
 
         /// <summary>

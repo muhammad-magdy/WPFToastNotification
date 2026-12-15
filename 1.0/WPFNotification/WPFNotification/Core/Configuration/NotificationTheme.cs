@@ -9,6 +9,9 @@ namespace WPFNotification.Core.Configuration
     /// </summary>
     public class NotificationTheme
     {
+        /// <summary>
+        /// Creates a theme with the colors of <see cref="Dark"/>.
+        /// </summary>
         public NotificationTheme()
         {
             Background = Color(0x2C, 0x2C, 0x2C);
@@ -61,6 +64,9 @@ namespace WPFNotification.Core.Configuration
             get { return new SystemTheme(); }
         }
 
+        /// <summary>
+        /// Gets or sets the background color of the notification.
+        /// </summary>
         public Brush Background { get; set; }
 
         /// <summary>
@@ -68,10 +74,19 @@ namespace WPFNotification.Core.Configuration
         /// </summary>
         public Brush Border { get; set; }
 
+        /// <summary>
+        /// Gets or sets the text color of the title.
+        /// </summary>
         public Brush Title { get; set; }
 
+        /// <summary>
+        /// Gets or sets the text color of the message.
+        /// </summary>
         public Brush Message { get; set; }
 
+        /// <summary>
+        /// Gets or sets the color of the cross of the close button.
+        /// </summary>
         public Brush CloseButton { get; set; }
 
         /// <summary>

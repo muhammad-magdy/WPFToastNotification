@@ -15,6 +15,9 @@ namespace WPFNotification.Assets
         /// </summary>
         internal const double ShadowMargin = 16;
 
+        /// <summary>
+        /// Creates the notification with the current colors of <see cref="NotifyBox.Theme"/>.
+        /// </summary>
         public NotificationItem()
         {
             Theme = NotifyBox.Theme.GetCurrent();
