@@ -78,7 +78,7 @@ namespace WPFNotification.Tests
         [InlineData(NotificationFlowDirection.LeftBottom)]
         [InlineData(NotificationFlowDirection.RightUp)]
         [InlineData(NotificationFlowDirection.RightBottom)]
-        public Task Cards_are_clear_of_title_and_status_bars_and_evenly_spaced(NotificationFlowDirection direction) => _wpf.Run(async () =>
+        public Task Space_is_the_same_at_the_edges_and_between_toasts(NotificationFlowDirection direction) => _wpf.Run(async () =>
         {
             NotifyBox.MaxNotifications = 3;
             var cards = new List<Rect>();
@@ -89,7 +89,7 @@ namespace WPFNotification.Tests
             var isLeft = direction == NotificationFlowDirection.LeftUp || direction == NotificationFlowDirection.LeftBottom;
             var isTop = direction == NotificationFlowDirection.LeftUp || direction == NotificationFlowDirection.RightUp;
             Assert.Equal(12, isLeft ? cards[0].Left - area.Left : area.Right - cards[0].Right, 0);
-            Assert.Equal(40, isTop ? cards[0].Top - area.Top : area.Bottom - cards[0].Bottom, 0);
+            Assert.Equal(12, isTop ? cards[0].Top - area.Top : area.Bottom - cards[0].Bottom, 0);
             for (var i = 1; i < 3; i++)
                 Assert.Equal(12, isTop ? cards[i].Top - cards[i - 1].Bottom : cards[i - 1].Top - cards[i].Bottom, 0);
         });
@@ -152,7 +152,7 @@ namespace WPFNotification.Tests
             };
 
             var area = SystemParameters.WorkArea;
-            Assert.Equal(40, area.Bottom - cards[0].Bottom, 0);
+            Assert.Equal(12, area.Bottom - cards[0].Bottom, 0);
             Assert.Equal(12, cards[0].Top - cards[1].Bottom, 0);
             Assert.Equal(12, cards[1].Top - cards[2].Bottom, 0);
             Assert.All(cards, card => Assert.Equal(12, area.Right - card.Right, 0));

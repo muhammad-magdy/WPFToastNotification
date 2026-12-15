@@ -25,15 +25,9 @@ namespace WPFNotification.Core
         private const double SlideDistance = 40;
 
         /// <summary>
-        /// The space between the cards of the default template, and between a card and the side of the screen.
+        /// The space between the cards of the default template, and between a card and the edges of the screen.
         /// </summary>
         private const double CardSpacing = 12;
-
-        /// <summary>
-        /// The space above or below the first card, which keeps the title bar and the status bar
-        /// of a maximized window visible.
-        /// </summary>
-        private const double CardEdgeSpacing = 40;
 
         /// <summary>
         /// The width of the card of the default template, like the notifications of Windows.
@@ -331,15 +325,7 @@ namespace WPFNotification.Core
         {
             var stack = visibleToasts.Where(t => t.Direction == toast.Direction).ToList();
             return stack.Count == 0
-                || EdgeSpaceOf(stack[0]) + stack.Sum(t => SpaceOf(t)) + SpaceOf(toast) <= SystemParameters.WorkArea.Height;
-        }
-
-        /// <summary>
-        /// Gets the extra space between the edge of the screen and the first notification of a corner.
-        /// </summary>
-        private static double EdgeSpaceOf(Toast first)
-        {
-            return first.IsCard ? CardEdgeSpacing - CardSpacing : 0;
+                || stack.Sum(t => SpaceOf(t)) + SpaceOf(toast) <= SystemParameters.WorkArea.Height;
         }
 
         /// <summary>
@@ -400,9 +386,8 @@ namespace WPFNotification.Core
             var isLeft = IsLeft(direction);
             var isTop = direction == NotificationFlowDirection.LeftUp || direction == NotificationFlowDirection.RightUp;
 
-            var stack = visibleToasts.Where(t => t.Direction == direction).ToList();
-            var offset = stack.Count == 0 ? 0 : EdgeSpaceOf(stack[0]);
-            foreach (var toast in stack)
+            double offset = 0;
+            foreach (var toast in visibleToasts.Where(t => t.Direction == direction))
             {
                 var window = toast.Window;
                 var height = HeightOf(window) + window.Margin.Top;
