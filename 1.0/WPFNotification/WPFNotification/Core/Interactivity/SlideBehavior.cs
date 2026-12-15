@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Windows;
-using System.Windows.Interactivity;
+using Microsoft.Xaml.Behaviors;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -119,11 +119,13 @@ namespace WPFNotification.Core.Interactivity
             this.AssociatedObject.RenderTransform = new TranslateTransform(0, 0);
 
             Storyboard storyboard = GetSlideInStoryboard(this.BeginTime, this.Duration, this.Offset);
+            // The behavior can be removed from the element before the animation ends.
+            FrameworkElement element = this.AssociatedObject;
             EventHandler eventHandler = null;
             eventHandler = (sender, e) =>
             {
                 storyboard.Completed -= eventHandler;
-                this.AssociatedObject.IsHitTestVisible = true;
+                element.IsHitTestVisible = true;
                 this.OnSlideInCompleted(this, EventArgs.Empty);
             };
             storyboard.Completed += eventHandler;
@@ -139,11 +141,13 @@ namespace WPFNotification.Core.Interactivity
             this.AssociatedObject.RenderTransform = new TranslateTransform(0, 0);
 
             Storyboard storyboard = GetSlideOutStoryboard(this.BeginTime, this.Duration, this.Offset);
+            // The behavior can be removed from the element before the animation ends.
+            FrameworkElement element = this.AssociatedObject;
             EventHandler eventHandler = null;
             eventHandler = (sender, e) =>
             {
                 storyboard.Completed -= eventHandler;
-                this.AssociatedObject.IsHitTestVisible = true;
+                element.IsHitTestVisible = true;
                 this.OnSlideOutCompleted(this, EventArgs.Empty);
             };
             storyboard.Completed += eventHandler;
@@ -243,7 +247,7 @@ namespace WPFNotification.Core.Interactivity
                 });
 
             Storyboard storyboard = new Storyboard();
-            Storyboard.SetTargetProperty(animation, new PropertyPath("(UIElement.RenderTransform).(TranslateTransform.Y)"));
+            Storyboard.SetTargetProperty(animation, new PropertyPath("(UIElement.RenderTransform).(TranslateTransform.X)"));
             storyboard.Children.Add(animation);
 
             return storyboard;

@@ -55,3 +55,8 @@ $RECYCLE.BIN/
 Network Trash Folder
 Temporary Items
 .apdisk
+
+# Build output
+[Bb]in/
+[Oo]bj/
+.vs/

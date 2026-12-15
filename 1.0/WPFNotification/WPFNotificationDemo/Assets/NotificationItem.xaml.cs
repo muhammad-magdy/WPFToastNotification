@@ -1,34 +1,29 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using WPFNotification.Core;
+using WPFNotification.Core.Configuration;
 
 namespace WPFNotificationDemo.Assets
 {
     /// <summary>
-    /// Interaction logic for NotificationItem.xaml
+    /// A custom notification for a new mail, which uses the colors of the current theme.
     /// </summary>
     public partial class NotificationItem : UserControl
     {
         public NotificationItem()
         {
+            Theme = NotifyBox.Theme.GetCurrent();
             InitializeComponent();
         }
+
+        /// <summary>
+        /// Gets the colors of this notification.
+        /// </summary>
+        public NotificationTheme Theme { get; }
+
         private void CloseButton_Click(object sender, RoutedEventArgs e)
         {
-            Window parentWindow = Window.GetWindow(this);
-            this.Visibility = Visibility.Hidden;
-            parentWindow.Close();
+            Window.GetWindow(this).Close();
         }
     }
 }

@@ -1,83 +1,163 @@
-﻿<UserControl x:Class="WPFNotification.Assets.NotificationItem"
+<UserControl x:Class="WPFNotification.Assets.NotificationItem"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:converters="clr-namespace:WPFNotification.Converters"
-             mc:Ignorable="d" 
-             d:DesignHeight="150" d:DesignWidth="300"
+             xmlns:core="clr-namespace:WPFNotification.Core"
+             mc:Ignorable="d"
+             d:DesignWidth="392"
              x:Name="NotificationWindow"
+             core:NotificationCard.UseCardLayout="True"
+             FontFamily="Segoe UI"
              Background="Transparent">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/WPFNotification;component/Assets/CloseButton.xaml" />
             </ResourceDictionary.MergedDictionaries>
-           
+
+            <Geometry x:Key="InfoIcon">M12,2 A10,10 0 1 1 12,22 A10,10 0 1 1 12,2 M12,11 L12,17 M12,7.2 L12,7.3</Geometry>
+            <Geometry x:Key="SuccessIcon">M12,2 A10,10 0 1 1 12,22 A10,10 0 1 1 12,2 M7.5,12.5 L10.5,15.5 L16.5,9</Geometry>
+            <Geometry x:Key="WarningIcon">M12,2.5 L22.5,21 L1.5,21 Z M12,9 L12,14.5 M12,17.7 L12,17.8</Geometry>
+            <Geometry x:Key="ErrorIcon">M12,2 A10,10 0 1 1 12,22 A10,10 0 1 1 12,2 M8.5,8.5 L15.5,15.5 M15.5,8.5 L8.5,15.5</Geometry>
         </ResourceDictionary>
     </UserControl.Resources>
-    <UserControl.Triggers>
-        <EventTrigger RoutedEvent="Button.Click" SourceName="CloseButton">
-            <BeginStoryboard>
-                <Storyboard >
-                    <DoubleAnimation Storyboard.TargetName="NotificationWindow" From="1" To="0" Storyboard.TargetProperty="(Grid.Opacity)" Duration="0:0:0"/>
-                </Storyboard>
-            </BeginStoryboard>
-        </EventTrigger>
-    </UserControl.Triggers>
-    <UserControl.Style>
-        <Style TargetType="UserControl">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding ElementName=NotificationWindow,Path=Opacity}" Value="0"/>
-            </Style.Triggers>
-        </Style>
-    </UserControl.Style>
-    <Grid Background="Transparent">
-        <Border Name="border" Background="#2a3345" BorderThickness="0" CornerRadius="10" Margin="10">
+    <!-- Keep this margin equal to NotificationItem.ShadowMargin. -->
+    <Grid Margin="16">
+        <!-- The shadow is on its own element because an effect makes the text inside it blurry. -->
+        <Border x:Name="Card"
+                CornerRadius="8"
+                Background="{Binding Theme.Background, ElementName=NotificationWindow}"
+                BorderBrush="{Binding Theme.Border, ElementName=NotificationWindow}"
+                BorderThickness="1">
             <Border.Effect>
-                <DropShadowEffect ShadowDepth="0" Opacity="0.8" BlurRadius="10"/>
+                <DropShadowEffect Direction="270" ShadowDepth="3" Opacity="0.55" BlurRadius="16" />
             </Border.Effect>
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"></RowDefinition>
-                    <RowDefinition Height="*"></RowDefinition>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"></ColumnDefinition>
-                    <ColumnDefinition Width="*"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <Image Grid.RowSpan="2" 
-                       Source="{Binding ImgURL, Converter={converters:EmptyStringConverter}, ConverterParameter='pack://application:,,,/WPFNotification;component/Resources/Images/notification-icon.png'}" 
-                       Margin="4" Width="80"></Image>
-                <TextBlock Grid.Column="1" Text="{Binding Path=Title}"  TextOptions.TextRenderingMode="ClearType" TextOptions.TextFormattingMode="Display" Foreground="White" 
-                                   FontFamily="Arial" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"  Margin="2,4,4,2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
-                <Button x:Name="CloseButton"
-                        Width="16" 
-                        Height="16"
-                        Grid.Column="1"
-                        HorizontalAlignment="Right" 
-                        Margin="0,0,12,0"
-                        Click="CloseButton_Click"
-                        Style="{StaticResource SystemCloseButton}">
-                    <Button.Content>
-                        <Grid Width="10" Height="12" RenderTransform="1,0,0,1,0,1">
-                            <Path Data="M0,0 L8,7 M8,0 L0,7 Z" Width="8" Height="7" VerticalAlignment="Center" HorizontalAlignment="Center"
-                                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Button}}" StrokeThickness="1.5"  />
-                        </Grid>
-                    </Button.Content>
-                </Button>
-                <TextBlock Grid.Row="1"
-                           Grid.Column="1"
-                           Text="{Binding Path=Message}"
-                           TextOptions.TextRenderingMode="ClearType"
-                           TextOptions.TextFormattingMode="Display"
-                           Foreground="White"
-                           FontFamily="Arial"
-                           VerticalAlignment="Stretch"  
-                           Margin="5"
-                           TextWrapping="Wrap"
-                           TextTrimming="CharacterEllipsis"/>
-            </Grid>
         </Border>
+        <Grid Margin="15,14,12,15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Path x:Name="TypeIcon"
+                  Grid.RowSpan="2"
+                  Width="24"
+                  Height="24"
+                  Margin="0,0,12,0"
+                  VerticalAlignment="Top"
+                  StrokeThickness="1.8"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  StrokeLineJoin="Round">
+                <Path.Style>
+                    <Style TargetType="Path">
+                        <Setter Property="Data" Value="{StaticResource InfoIcon}" />
+                        <Setter Property="Stroke" Value="{Binding Theme.Info, ElementName=NotificationWindow}" />
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ImgURL, FallbackValue={x:Null}}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ImgURL}" Value="">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Type}" Value="Success">
+                                <Setter Property="Data" Value="{StaticResource SuccessIcon}" />
+                                <Setter Property="Stroke" Value="{Binding Theme.Success, ElementName=NotificationWindow}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Type}" Value="Warning">
+                                <Setter Property="Data" Value="{StaticResource WarningIcon}" />
+                                <Setter Property="Stroke" Value="{Binding Theme.Warning, ElementName=NotificationWindow}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Type}" Value="Error">
+                                <Setter Property="Data" Value="{StaticResource ErrorIcon}" />
+                                <Setter Property="Stroke" Value="{Binding Theme.Error, ElementName=NotificationWindow}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Path.Style>
+            </Path>
+            <Image x:Name="CustomImage"
+                   Grid.RowSpan="2"
+                   Width="32"
+                   Height="32"
+                   Margin="0,0,12,0"
+                   VerticalAlignment="Top"
+                   Source="{Binding ImgURL, Converter={converters:EmptyStringConverter}, ConverterParameter={x:Null}}">
+                <Image.Style>
+                    <Style TargetType="Image">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ImgURL, FallbackValue={x:Null}}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ImgURL}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Image.Style>
+            </Image>
+
+            <TextBlock x:Name="TitleText"
+                       Grid.Column="1"
+                       Margin="0,1,8,0"
+                       Text="{Binding Title}"
+                       Foreground="{Binding Theme.Title, ElementName=NotificationWindow}"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       MaxHeight="60"
+                       TextWrapping="Wrap"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="MessageText"
+                       Grid.Row="1"
+                       Grid.Column="1"
+                       Grid.ColumnSpan="2"
+                       Margin="0,2,8,0"
+                       Text="{Binding Message}"
+                       Foreground="{Binding Theme.Message, ElementName=NotificationWindow}"
+                       FontSize="13"
+                       TextWrapping="Wrap"
+                       TextTrimming="CharacterEllipsis">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <Button x:Name="CloseButton"
+                    Grid.Column="2"
+                    Width="22"
+                    Height="22"
+                    VerticalAlignment="Top"
+                    AutomationProperties.Name="Close"
+                    Click="CloseButton_Click">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource SystemButtonBase}">
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{Binding Theme.Border, ElementName=NotificationWindow}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <Path Data="M0,0 L9,9 M9,0 L0,9"
+                      Stroke="{Binding Theme.CloseButton, ElementName=NotificationWindow}"
+                      StrokeThickness="1.5"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round" />
+            </Button>
+        </Grid>
     </Grid>
 </UserControl>

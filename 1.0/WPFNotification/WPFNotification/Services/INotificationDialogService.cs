@@ -2,6 +2,9 @@
 
 namespace WPFNotification.Services
 {
+    /// <summary>
+    /// Shows and clears notifications. Use it in view models to keep them independent of the library's static classes.
+    /// </summary>
     public interface INotificationDialogService
     {
         /// <summary>

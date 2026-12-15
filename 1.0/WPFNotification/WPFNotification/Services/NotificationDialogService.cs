@@ -4,6 +4,9 @@ using WPFNotification.Core.Configuration;
 
 namespace WPFNotification.Services
 {
+    /// <summary>
+    /// Shows and clears notifications with <see cref="NotifyBox"/>.
+    /// </summary>
     public class NotificationDialogService : INotificationDialogService
     {
         /// <summary>
