@@ -17,6 +17,10 @@
     </Window.Resources>
     <StackPanel Margin="20">
         <TextBlock Text="Toast Notification" FontSize="20" Margin="0,0,0,10" />
+        <Label Target="{Binding ElementName=TypeBox}" Padding="0,0,0,4">Type</Label>
+        <ComboBox x:Name="TypeBox" ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}" Margin="0,0,0,10" />
+        <Label Target="{Binding ElementName=ThemeBox}" Padding="0,0,0,4">Theme</Label>
+        <ComboBox x:Name="ThemeBox" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" Margin="0,0,0,10" />
         <Button Command="{Binding AddNotificationCommand}" CommandParameter="{x:Static config:NotificationFlowDirection.RightBottom}">Show Notification on Right Bottom (Default)</Button>
         <Button Command="{Binding AddNotificationCommand}" CommandParameter="{x:Static config:NotificationFlowDirection.LeftBottom}">Show Notification on Left Bottom</Button>
         <Button Command="{Binding AddNotificationCommand}" CommandParameter="{x:Static config:NotificationFlowDirection.LeftUp}">Show Notification on Left Up</Button>

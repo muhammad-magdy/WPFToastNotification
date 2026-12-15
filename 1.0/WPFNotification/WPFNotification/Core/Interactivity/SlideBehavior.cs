@@ -247,7 +247,7 @@ namespace WPFNotification.Core.Interactivity
                 });
 
             Storyboard storyboard = new Storyboard();
-            Storyboard.SetTargetProperty(animation, new PropertyPath("(UIElement.RenderTransform).(TranslateTransform.Y)"));
+            Storyboard.SetTargetProperty(animation, new PropertyPath("(UIElement.RenderTransform).(TranslateTransform.X)"));
             storyboard.Children.Add(animation);
 
             return storyboard;

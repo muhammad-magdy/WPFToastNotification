@@ -1,4 +1,5 @@
 using System;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WPFNotification.Core;
@@ -20,6 +21,48 @@ namespace WPFNotificationDemo.ViewModel
         public MainViewModel(INotificationDialogService dialogService)
         {
             _dialogService = dialogService;
+        }
+
+        public NotificationType[] Types { get; } = Enum.GetValues<NotificationType>();
+
+        public NotificationType SelectedType { get; set; }
+
+        public string[] Themes { get; } = { "Dark", "Light", "System", "Custom" };
+
+        private string _selectedTheme = "Dark";
+
+        /// <summary>
+        /// Gets or sets the colors of the next notifications.
+        /// </summary>
+        public string SelectedTheme
+        {
+            get { return _selectedTheme; }
+            set
+            {
+                if (SetProperty(ref _selectedTheme, value))
+                    NotifyBox.Theme = CreateTheme(value);
+            }
+        }
+
+        private static NotificationTheme CreateTheme(string name)
+        {
+            switch (name)
+            {
+                case "Light":
+                    return NotificationTheme.Light;
+                case "System":
+                    return NotificationTheme.System;
+                case "Custom":
+                    // Starts with the dark colors and changes some of them.
+                    return new NotificationTheme
+                    {
+                        Background = new SolidColorBrush(Color.FromRgb(0x3B, 0x1F, 0x5B)),
+                        Border = new SolidColorBrush(Color.FromRgb(0x6A, 0x45, 0x94)),
+                        Message = new SolidColorBrush(Color.FromRgb(0xE3, 0xD5, 0xF2))
+                    };
+                default:
+                    return NotificationTheme.Dark;
+            }
         }
 
         /// <summary>
@@ -45,7 +88,7 @@ namespace WPFNotificationDemo.ViewModel
             {
                 Title = "Vacation Request",
                 Sender = "Mohamed Magdy",
-                Content = "I would like to request for vacation from 20/12/2015 to 30/12/2015 ............."
+                Content = "I would like to request a vacation from 20 to 30 December."
             };
             var configuration = new NotificationConfiguration(TimeSpan.Zero, null, null, Constants.MailNotificationTemplateName, null);
             _dialogService.ShowNotificationWindow(newNotification, configuration);
@@ -61,8 +104,9 @@ namespace WPFNotificationDemo.ViewModel
             configuration.NotificationFlowDirection = notificationFlowDirection;
             var newNotification = new Notification()
             {
-                Title = "Test Fail",
-                Message = "Test one Fail Please check your Machine Code and Try Again"
+                Title = SelectedType.ToString(),
+                Message = "This is how a notification of this type looks.",
+                Type = SelectedType
             };
             _dialogService.ShowNotificationWindow(newNotification, configuration);
         }

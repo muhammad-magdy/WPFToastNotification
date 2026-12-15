@@ -19,7 +19,8 @@ INotificationDialogService notifications = new NotificationDialogService();
 notifications.ShowNotificationWindow(new Notification
 {
     Title = "Saved",
-    Message = "Your changes have been saved."
+    Message = "Your changes have been saved.",
+    Type = NotificationType.Success // Info (default), Success, Warning or Error
 });
 ```
 
@@ -31,9 +32,45 @@ NotifyBox.MaxNotifications = 3; // in WPFNotification.Core
 
 Call the library from the UI thread.
 
+### Themes
+![Notification types in the dark, light and custom themes](https://raw.githubusercontent.com/muhammad-magdy/WPFToastNotification/master/images/themes.png)
+
+The default template is dark. Choose the light theme or your own colors with `NotifyBox.Theme`:
+
+```csharp
+using WPFNotification.Core;
+using WPFNotification.Core.Configuration;
+
+NotifyBox.Theme = NotificationTheme.Light;
+
+// Or dark or light, like the taskbar of the user
+NotifyBox.Theme = NotificationTheme.System;
+
+// Or start from a theme and change only what you want
+var theme = NotificationTheme.Dark;
+theme.Background = Brushes.Navy;
+NotifyBox.Theme = theme;
+```
+
+For a completely different layout, [use your own template](https://github.com/muhammad-magdy/WPFToastNotification/wiki). The [mail notification](https://github.com/muhammad-magdy/WPFToastNotification/blob/master/1.0/WPFNotification/WPFNotificationDemo/Assets/NotificationItem.xaml) of the demo app is an example.
+* `NotifyBox.Theme.GetCurrent()` gives your template the colors of the theme.
+* `NotificationCard.UseCardLayout="True"` on its root element gives it the same place, width and automatic height as the default template. Leave a margin of 16 around your card for the shadow:
+
+```xml
+<DataTemplate x:Key="MyTemplate" xmlns:core="clr-namespace:WPFNotification.Core;assembly=WPFNotification">
+    <Grid core:NotificationCard.UseCardLayout="True">
+        <Border Margin="16" Background="White" CornerRadius="8">
+            <TextBlock Margin="12" Text="{Binding Title}" />
+        </Border>
+    </Grid>
+</DataTemplate>
+```
+
 ### Upgrading from 1.x
 * The `NotificationUI.xaml` entry in `App.xaml` is now optional. You can keep it.
 * `System.Windows.Interactivity` is replaced by `Microsoft.Xaml.Behaviors.Wpf`.
+* The default template has a new look, is wider and is as high as its text. Set a width and a height in `NotificationConfiguration` to keep them fixed.
+* Notifications stay for 5 seconds by default instead of 2.
 * `ClearNotifications()` now also closes the notification that is on the screen.
 * The assembly is now strong named, so projects that use it have to be rebuilt.
 
@@ -43,10 +80,10 @@ Check out the **toast notification demo app**. The app demonstrates How to use t
 ## Documentation
 See some [screenshots](https://github.com/muhammad-magdy/WPFToastNotification/wiki/Screenshots) to get an idea of how the toast notification will be displayed on the screen. And visit the [wiki](https://github.com/muhammad-magdy/WPFToastNotification/wiki) to learn how to use it into your application.
 
-![](https://raw.githubusercontent.com/muhammad-magdy/WPFToastNotification/master/images/MailNotification_intro.png)
+![A mail notification with a custom template in the dark and light themes](https://raw.githubusercontent.com/muhammad-magdy/WPFToastNotification/master/images/mail.png)
 
 ## Features
-* Simple, lightweight and fancy toast notification with title, content and overridable predefined image displayed at the bottom of the screen
+* Simple, lightweight and fancy toast notification with title, content and an icon or your own image displayed at the bottom of the screen
 * Support MVVM pattern
 * Configurable, you can use the default notification configuration or reconfigure it with the following attributes 
   * Display duration

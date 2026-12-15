@@ -20,6 +20,9 @@
     <PackageReleaseNotes>V2.0.0
 - Support .NET 8, .NET 10 and .NET Framework 4.8. Older versions of .NET Framework must stay on 1.1.0.
 - Add NotifyBox.MaxNotifications to show several notifications at the same time.
+- New look for the default template, with types (info, success, warning and error) and themes (dark, light, the one of Windows or your own colors).
+- The default template is 360 wide and as high as its text, and notifications stay for 5 seconds instead of 2 by default.
+- Your own templates can use the place and size of the default one with NotificationCard.UseCardLayout, and the colors of the theme with NotifyBox.Theme.GetCurrent().
 - Clearing notifications now closes the visible ones and no longer keeps the application running.
 - Notifications can be shown when there is no main window.
 - NotificationUI.xaml no longer has to be added to App.xaml.

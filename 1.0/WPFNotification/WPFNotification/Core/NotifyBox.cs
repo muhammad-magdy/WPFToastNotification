@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Xaml.Behaviors;
+using WPFNotification.Assets;
 using WPFNotification.Core.Configuration;
 using WPFNotification.Core.Interactivity;
 
@@ -17,9 +18,32 @@ namespace WPFNotification.Core
     public static class NotifyBox
     {
         /// <summary>
-        /// The margin between notification windows and the side of the screen.
+        /// The margin between the windows and custom templates of the application and the right side of the screen.
         /// </summary>
         private const double Margin = 5;
+
+        private const double SlideDistance = 40;
+
+        /// <summary>
+        /// The space between the cards of the default template, and between a card and the side of the screen.
+        /// </summary>
+        private const double CardSpacing = 12;
+
+        /// <summary>
+        /// The space above or below the first card, which keeps the title bar and the status bar
+        /// of a maximized window visible.
+        /// </summary>
+        private const double CardEdgeSpacing = 40;
+
+        /// <summary>
+        /// The width of the card of the default template, like the notifications of Windows.
+        /// </summary>
+        private const double CardWidth = 360;
+
+        /// <summary>
+        /// How far the window of a card, which also contains its shadow, goes over the edge of the screen.
+        /// </summary>
+        private const double CardOverhang = NotificationItem.ShadowMargin - CardSpacing;
 
         /// <summary>
         /// Notifications that are on the screen, oldest first.
@@ -32,6 +56,13 @@ namespace WPFNotification.Core
         private static readonly List<Toast> queuedToasts = new List<Toast>();
 
         private static int maxNotifications = 1;
+
+        private static NotificationTheme theme = NotificationTheme.Dark;
+
+        /// <summary>
+        /// The highest that a notification can become to fit its text.
+        /// </summary>
+        private const double MaxAutomaticHeight = 300;
 
         /// <summary>
         /// Gets or sets how many notifications can be on the screen at the same time. The default is 1.
@@ -52,6 +83,22 @@ namespace WPFNotification.Core
         }
 
         /// <summary>
+        /// Gets or sets the colors of the default template. The default is <see cref="NotificationTheme.Dark"/>.
+        /// Notifications that are already on the screen keep their colors.
+        /// </summary>
+        public static NotificationTheme Theme
+        {
+            get { return theme; }
+            set
+            {
+                if (value == null)
+                    throw new ArgumentNullException("value");
+
+                theme = value;
+            }
+        }
+
+        /// <summary>
         /// Shows the specified notification.
         /// </summary>
         /// <param name="content">The notification content.</param>
@@ -67,7 +114,7 @@ namespace WPFNotification.Core
             // The window is only created when there is a place for it: WPF tracks every created window,
             // so one that is never shown would keep the application running.
             Enqueue(new Toast(
-                () => CreateWindow(content, configuration),
+                toast => CreateWindow(toast, content, configuration),
                 configuration.DisplayDuration,
                 configuration.NotificationFlowDirection));
         }
@@ -191,7 +238,7 @@ namespace WPFNotification.Core
         {
             if (toast.Window == null)
             {
-                toast.Window = toast.CreateWindow();
+                toast.Window = toast.CreateWindow(toast);
                 toast.Window.Closed += toast.OnClosed;
             }
 
@@ -204,6 +251,7 @@ namespace WPFNotification.Core
         {
             var behaviors = Interaction.GetBehaviors(toast.Window);
             behaviors.Add(toast.Fade);
+            toast.Slide.Offset = IsLeft(toast.Direction) ? -SlideDistance : SlideDistance;
             behaviors.Add(toast.Slide);
 
             toast.Window.SizeChanged += toast.OnSizeChanged;
@@ -283,12 +331,24 @@ namespace WPFNotification.Core
         {
             var stack = visibleToasts.Where(t => t.Direction == toast.Direction).ToList();
             return stack.Count == 0
-                || stack.Sum(t => HeightOf(t)) + HeightOf(toast) <= SystemParameters.WorkArea.Height;
+                || EdgeSpaceOf(stack[0]) + stack.Sum(t => SpaceOf(t)) + SpaceOf(toast) <= SystemParameters.WorkArea.Height;
         }
 
-        private static double HeightOf(Toast toast)
+        /// <summary>
+        /// Gets the extra space between the edge of the screen and the first notification of a corner.
+        /// </summary>
+        private static double EdgeSpaceOf(Toast first)
         {
-            return HeightOf(toast.Window) + toast.Window.Margin.Top;
+            return first.IsCard ? CardEdgeSpacing - CardSpacing : 0;
+        }
+
+        /// <summary>
+        /// Gets the height that a notification takes in its corner. The shadows of cards may overlap.
+        /// </summary>
+        private static double SpaceOf(Toast toast)
+        {
+            var height = HeightOf(toast.Window) + toast.Window.Margin.Top;
+            return toast.IsCard ? height - CardOverhang - NotificationItem.ShadowMargin : height;
         }
 
         /// <summary>
@@ -323,7 +383,10 @@ namespace WPFNotification.Core
                 return window.RenderSize;
 
             var root = (UIElement)VisualTreeHelper.GetChild(window, 0);
-            root.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var hasWidth = !double.IsNaN(window.Width)
+                && window.SizeToContent != SizeToContent.Width
+                && window.SizeToContent != SizeToContent.WidthAndHeight;
+            root.Measure(new Size(hasWidth ? window.Width : window.MaxWidth, window.MaxHeight));
             return root.DesiredSize;
         }
 
@@ -334,24 +397,41 @@ namespace WPFNotification.Core
         {
             // Already in WPF units, and available even when the application has no main window.
             var workArea = SystemParameters.WorkArea;
-            var isLeft = direction == NotificationFlowDirection.LeftBottom || direction == NotificationFlowDirection.LeftUp;
+            var isLeft = IsLeft(direction);
             var isTop = direction == NotificationFlowDirection.LeftUp || direction == NotificationFlowDirection.RightUp;
 
-            double offset = 0;
-            foreach (var toast in visibleToasts.Where(t => t.Direction == direction))
+            var stack = visibleToasts.Where(t => t.Direction == direction).ToList();
+            var offset = stack.Count == 0 ? 0 : EdgeSpaceOf(stack[0]);
+            foreach (var toast in stack)
             {
                 var window = toast.Window;
-                var height = HeightOf(toast);
+                var height = HeightOf(window) + window.Margin.Top;
+                var overhang = toast.IsCard ? CardOverhang : 0;
+                var rightMargin = toast.IsCard ? -CardOverhang : Margin;
 
-                window.Left = isLeft ? workArea.Left : workArea.Right - WidthOf(window) - window.Margin.Right - Margin;
-                window.Top = isTop ? workArea.Top + offset : workArea.Bottom - offset - height;
-                offset += height;
+                window.Left = isLeft
+                    ? workArea.Left - overhang
+                    : workArea.Right - WidthOf(window) - window.Margin.Right - rightMargin;
+                window.Top = isTop
+                    ? workArea.Top + offset - overhang
+                    : workArea.Bottom - offset - height + overhang;
+                offset += SpaceOf(toast);
             }
         }
 
-        private static Window CreateWindow(object content, NotificationConfiguration configuration)
+        private static bool IsLeft(NotificationFlowDirection direction)
         {
-            return new Window
+            return direction == NotificationFlowDirection.LeftBottom || direction == NotificationFlowDirection.LeftUp;
+        }
+
+        private static Window CreateWindow(Toast toast, object content, NotificationConfiguration configuration)
+        {
+            // Before the window is created, because a template that fails would leave the window behind.
+            var template = FindTemplate(configuration.TemplateName);
+            var root = template == null ? null : template.LoadContent();
+            toast.IsCard = root != null && NotificationCard.GetUseCardLayout(root);
+
+            var window = new Window
             {
                 Title = "",
                 Width = configuration.Width.Value,
@@ -364,8 +444,18 @@ namespace WPFNotification.Core
                 Topmost = true,
                 Background = Brushes.Transparent,
                 UseLayoutRounding = true,
-                ContentTemplate = FindTemplate(configuration.TemplateName)
+                ContentTemplate = template
             };
+
+            // Other templates of the application may rely on the default size.
+            if (toast.IsCard && configuration.HasDefaultWidth)
+                window.Width = CardWidth + 2 * NotificationItem.ShadowMargin;
+            if (toast.IsCard && configuration.HasDefaultHeight)
+            {
+                window.SizeToContent = SizeToContent.Height;
+                window.MaxHeight = MaxAutomaticHeight;
+            }
+            return window;
         }
 
         private static DataTemplate FindTemplate(string name)
@@ -384,7 +474,7 @@ namespace WPFNotification.Core
 
         private sealed class Toast
         {
-            public Toast(Func<Window> createWindow, TimeSpan displayDuration, NotificationFlowDirection direction)
+            public Toast(Func<Toast, Window> createWindow, TimeSpan displayDuration, NotificationFlowDirection direction)
             {
                 CreateWindow = createWindow;
                 Direction = direction;
@@ -398,12 +488,17 @@ namespace WPFNotification.Core
             /// <summary>
             /// Gets the function that creates the window, or null when the caller supplied the window.
             /// </summary>
-            public Func<Window> CreateWindow { get; private set; }
+            public Func<Toast, Window> CreateWindow { get; private set; }
 
             public bool IsWindowOwned
             {
                 get { return CreateWindow != null; }
             }
+
+            /// <summary>
+            /// Gets or sets whether the notification has the layout of the default template.
+            /// </summary>
+            public bool IsCard { get; set; }
 
             public NotificationFlowDirection Direction { get; private set; }
 

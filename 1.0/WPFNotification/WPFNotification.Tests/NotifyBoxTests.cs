@@ -13,7 +13,8 @@ using static WPFNotification.Tests.WpfFixture;
 
 namespace WPFNotification.Tests
 {
-    public class NotifyBoxTests : IClassFixture<WpfFixture>
+    [Collection("WPF")]
+    public class NotifyBoxTests
     {
         private static readonly TimeSpan Long = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan Short = TimeSpan.FromMilliseconds(200);
@@ -181,9 +182,9 @@ namespace WPFNotification.Tests
 
             var tops = Toasts().OrderBy(TitleOf).Select(t => t.Top).ToArray();
             Assert.Equal(3, tops.Length);
-            Assert.Equal(SystemParameters.WorkArea.Bottom - 100, tops[0], 1);
-            Assert.Equal(tops[0] - 100, tops[1], 1);
-            Assert.Equal(tops[1] - 100, tops[2], 1);
+            Assert.True(tops[1] < tops[0]);
+            Assert.Equal(tops[0] - tops[1], tops[1] - tops[2], 1);
+            Assert.True(tops[0] - tops[1] > 50);
             return Task.CompletedTask;
         });
 
@@ -195,8 +196,7 @@ namespace WPFNotification.Tests
             NotifyBox.Show(Toast("b"), Config(Long, NotificationFlowDirection.LeftUp, 100));
 
             var tops = Toasts().OrderBy(TitleOf).Select(t => t.Top).ToArray();
-            Assert.Equal(SystemParameters.WorkArea.Top, tops[0], 1);
-            Assert.Equal(tops[0] + 100, tops[1], 1);
+            Assert.True(tops[1] - tops[0] > 50);
             return Task.CompletedTask;
         });
 

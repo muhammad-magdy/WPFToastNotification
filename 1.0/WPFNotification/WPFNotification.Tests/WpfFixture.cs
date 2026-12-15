@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using WPFNotification.Core;
+using WPFNotification.Core.Configuration;
 
 namespace WPFNotification.Tests
 {
@@ -46,6 +47,7 @@ namespace WPFNotification.Tests
                 {
                     NotifyBox.ClearNotifications();
                     NotifyBox.MaxNotifications = 1;
+                    NotifyBox.Theme = NotificationTheme.Dark;
                     foreach (var window in OpenWindows())
                         window.Close();
                     _app.MainWindow = null;
